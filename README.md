@@ -5,7 +5,11 @@ Ayudante en vivo para **Midway of Madness**, el evento de Dota 2. Mira la pantal
 - **Sigue las cajas de la Mezcla misteriosa (Mystery Shuffle)** y te dice dónde quedaron la vida, los tomos y las monedas de 500.
 - **Te aconseja en la tienda y al elegir souvenirs**, con Claude y las guías de [midwaymadness.org](https://midwaymadness.org/).
 
-*English: a live helper for the Dota 2 event Midway of Madness. It tracks the Mystery Shuffle boxes from screenshots and suggests shop and souvenir picks using Claude. Docs and advice are in Spanish.*
+**Puedes usarlo hablando**, desde una sesión de Claude con voz interactiva: dices «captura» o tu héroe y escuchas qué hacer, sin salir de la partida.
+
+**No entra al juego:** trabaja solo con fotos de la pantalla. No modifica Dota 2 ni altera la jugabilidad.
+
+*English: a live helper for the Dota 2 event Midway of Madness. It tracks the Mystery Shuffle boxes from screenshots and suggests shop and souvenir picks using Claude. It works by voice from an interactive Claude voice session, and only from pictures of the screen: it never touches the game. Docs and advice are in Spanish.*
 
 ![Predicción de las 24 cajas](imagenes/prediccion_video.jpg)
 
@@ -61,6 +65,8 @@ Los consejos de tienda necesitan además [Claude Code](https://claude.com/claude
 
 ## Uso del consejero
 
+Puedes escribir o hablar. Con una sesión de Claude con voz interactiva juegas sin tocar el teclado para preguntar: lo que va entre comillas se lo dices en voz alta y te responde igual.
+
 1. Abre una sesión de Claude Code en esta carpeta.
 2. Con Dota 2 abierto (no minimizado), di "el héroe es Sniper" o "captura".
 3. Desde ahí toma una foto por segundo y la decisión llega sola con cada tienda o cartas. En el descanso antes de cada sala, o al caer, puede darte un consejo corto de juego. Pregunta cuando quieras.
@@ -90,5 +96,6 @@ Los consejos de tienda necesitan además [Claude Code](https://claude.com/claude
 ## Avisos
 
 - Proyecto de un aficionado, sin relación con Valve ni con midwaymadness.org. Dota 2 y sus imágenes pertenecen a Valve.
-- Solo mira la pantalla: no lee la memoria del juego, no lo modifica ni pulsa nada por ti. Usarlo es decisión y responsabilidad de cada jugador.
+- **No entra al juego.** Todo se basa en fotos de la pantalla, como si alguien mirara tu monitor y te aconsejara. No lee la memoria de Dota 2, no modifica sus archivos, no pulsa teclas ni mueve el ratón: cada decisión y cada clic son tuyos.
+- Por eso el autor entiende que no infringe los términos de Dota 2. Es su interpretación, no una confirmación de Valve.
 - Los nombres y el chat de los jugadores están tapados en las imágenes. Las del video pertenecen a su autor, enlazado arriba.
