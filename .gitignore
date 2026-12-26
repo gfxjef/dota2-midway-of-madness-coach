@@ -1,0 +1,7 @@
+# Partidas y grabaciones: pesan mucho y muestran nombres y chat de otros jugadores
+capturas/
+partida/
+pruebas/
+guias/
+__pycache__/
+.claude/settings.local.json
