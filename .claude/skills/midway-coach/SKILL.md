@@ -54,7 +54,7 @@ Siempre en vivo: no uses guías guardadas (la carpeta `guias/` no se consulta) n
 **Primero, el motor** (ver «El motor» en `CLAUDE.md`). Funciona siempre, aunque la otra web no abra:
 
 1. `python -X utf8 motor.py <héroe>`: souvenirs propios con su texto, tipo de daño y aumentos, y los aumentos de cada habilidad. Con `--souvenir <texto en inglés>` se añade cualquier otro que salga en las cartas. Decide con qué escala leyendo el texto; la línea «Nombra» solo es una pista.
-2. Navegador: `https://midwaystats.com/hero/<slug>/souvenirs`, `/augments` y `/items`. En cada una ejecuta `leer_stats.js` con la dificultad de la partida en `DIFICULTAD`. Los textos de los aumentos y objetos generales están en la propia página.
+2. Navegador: abre `https://midwaystats.com/hero/<slug>` y ejecuta `leer_stats.js` con la dificultad de la partida en `DIFICULTAD`. Da de una vez souvenirs, aumentos y objetos, con su ventaja frente a la media. Mira qué familia de objetos sale arriba: dice cuál es el corazón. Copia al plan, en una línea `RECETAS: …`, las de los objetos del plan: así la vigilancia reconoce lo que se combina. A los souvenirs compartidos con mejor línea que los propios, pásales `motor.py --souvenir`.
 3. Escribe MOTOR en `partida/plan.md` y ordena objetos y aumentos por lo que lo multiplica. Los porcentajes solo desempatan.
 4. Si hace falta una ruta de objetos, busca una guía **de ese héroe con ese souvenir**, no la genérica del héroe.
 
@@ -81,7 +81,7 @@ El juego del usuario está en español y la web mezcla idiomas (Commander's Warh
 
 La web tiene cientos de partidas publicadas por héroe. Se busca la que más se parece a la suya, no una genérica:
 
-1. Abre `partida/ultima.jpg`: recuerdos, objetos, huecos y oro que tiene de verdad. No supongas que compró lo recomendado.
+1. Lee `partida/inventario.md` (lo escribe la vigilancia unos segundos después de cada tienda) y `partida/ultima.jpg` para el oro y las vidas. No supongas que compró lo recomendado.
 2. `navigate` a `https://midwaymadness.org/es/builds?hero=<slug>` y ejecuta `buscar_guia.js` con sus `RECUERDOS` (en el nombre del filtro de la web) y `OBJETOS`. Tarda unos 10 segundos. Si con todos los recuerdos hay menos de 3 partidas, quita él solo el último; lo dice en `recuerdos_usados`.
 3. Abre la `nota` de la más parecida que no hayas leído (una por ronda) y ejecuta `leer_partida.js`: Fragmento, Cetro, mejoras y qué aumento lleva cada objeto.
 4. Si cambió un recuerdo, contrasta con `leer_linea.js`. Si la ruta del asistente trae objetos que no aparecen en las partidas parecidas, mandan las partidas.

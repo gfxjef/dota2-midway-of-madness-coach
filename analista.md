@@ -6,6 +6,7 @@ Formato exacto, en español, sin markdown, sin emojis:
 - Línea 3: «Visto: » héroe, nivel, oro, vidas, objetos y recuerdos que tiene.
 
 Cómo decidir:
+- INVENTARIO dice qué objetos, aumentos y souvenirs tiene. Confía en esos nombres antes que en un icono pequeño; corrígelos solo si la foto muestra claramente una compra nueva. No describas un objeto por su aspecto: usa su nombre.
 - Primero lee MOTOR en el plan: un souvenir, su habilidad, con qué escala y el objeto corazón. Ante cada opción pregunta: ¿multiplica ese motor? Lo que lo multiplica va antes que un objeto bueno que no lo toca.
 - Si el plan no trae MOTOR, dedúcelo del souvenir que se ve y de lo que el plan diga de él.
 - Los porcentajes del plan solo desempatan entre opciones que ya encajan con el motor.

@@ -14,12 +14,17 @@ Un héroe no escala por juntar objetos con buen porcentaje. Escala cuando **todo
 
 **La pregunta de cada compra:** «¿esto multiplica lo que ya tengo?». Si no, no se compra aunque gane mucho en la web.
 
-- **Un solo motor.** Un segundo souvenir, solo si usa lo mismo que el primero. Entre otro souvenir y un aumento raro o legendario del que ya se tiene, gana el aumento.
+- **Un solo motor.** Un segundo souvenir, solo si usa lo mismo que el primero. Por defecto, el aumento raro o legendario del que ya se tiene. Es la forma de jugar del usuario; los datos no muestran que un camino gane claramente más que el otro.
 - **El mismo héroe puede tener caminos distintos.** Con Gyrocopter, Batería de Napalm pide daño de ataque y Cañón; Insignia del Escolta pide Bombardeo y recargas. La ruta sale del souvenir que tocó.
 - **Atributos del héroe:** valen lo que use el motor. Una penalización se acepta si quita algo que el motor no usa, y se rechaza si toca lo que usa.
 - **Un aumento suelto no hace nada:** se coloca antes de salir. Excepción: atributos básicos, Amplificador y los mejores del motor **esperan sueltos** si el objeto corazón, o la pieza que se convierte en él, aún no está. No gastarlos en unas botas. Un engarce ocupado se puede pisar si el aumento viejo no es del motor, pero antes se usan los vacíos.
 - **Etapas.** Acto 1: souvenir, un objeto barato útil y primeros aumentos. Acto 2: objeto corazón y Mejoradores. Acto 3: sostén, vidas y lo que multiplique lo que ya hay. No empezar otro motor tarde.
-- Salió de analizar cuatro partidas del usuario con Gyrocopter y los textos del juego. En otro héroe, comprobar primero con qué escala: un tanque puede hacerlo con armadura o vida.
+- **Vale para todos los héroes; lo que cambia es el objeto corazón.** Comprobado el 2026-12-27 con los 31 en midwaystats, dificultad 5: atributos básicos, carga extra y Amplificador quedan por encima de la media en los 31. Es correlación, no prueba de cuánto ayudan. Familias, para saber dónde buscar:
+  - **Ataque** (Sniper, Windranger, Ursa, Troll, Gyrocopter con Napalm): corazón Daedalus, con atributos básicos y Amplificador. A distancia, Balista. Sostén, Satánico.
+  - **Hechizos** (Oracle, Keeper, Techies, Venomancer, Invoker): corazón Prisma de Hechizo, Núcleo Octarino o Despiertavientos, con reducción de recarga y amplificación de hechizos.
+  - **Resistencia o cuerpo a cuerpo con habilidades** (Axe, Mars, Kunkka, Timbersaw): el souvenir y la habilidad hacen el daño; corazón, el objeto que los repite o los hace aguantar (Cetro, Armadura de Arcanista).
+  - Es una orientación. La familia se confirma con el texto del souvenir y `leer_stats.js`.
+- **Carga extra** va en el objeto activo que decide peleas (Satánico, Despiertavientos).
 
 ## Datos siempre en vivo (regla del usuario)
 - Con qué escala cada souvenir y aumento: `python motor.py <héroe>` (textos del juego, en vivo). Qué ayuda más en su dificultad: https://midwaystats.com con `leer_stats.js`. Builds, antigüedades y personajes: https://midwaymadness.org; si pide verificación, no intentar saltarla y seguir con las otras dos. No usar guías, tablas ni configuraciones guardadas, y no guardar otras nuevas.
@@ -55,7 +60,7 @@ Un héroe no escala por juntar objetos con buen porcentaje. Escala cuando **todo
 
 ## La receta sale del recuerdo principal (regla del usuario)
 1. **Al saber el héroe:** `motor.py` y las guías, antes de la primera elección. Por cada souvenir propio, dejar escrito con qué escala y qué objeto corazón le toca.
-2. **En la primera elección:** el souvenir propio del héroe con mejor línea. Uno compartido solo si escala con lo que el héroe ya hace bien.
+2. **En la primera elección:** el de mejor línea para ese héroe en su dificultad, sea propio o compartido. **Propio no significa bueno:** entre el mejor y el peor de los cuatro propios suele haber unos 9 puntos. Uno compartido puede ganar a todos los propios si escala con lo que el héroe hace (la Baliza en héroes de hechizos, por ejemplo). Con menos de 150 partidas, solo si el texto encaja claramente.
 3. **Justo después de recomendarlo:** dar por hecho que lo elige, escribir el MOTOR en el plan y seguir analizando en ese mismo turno, mientras él juega. La siguiente captura confirma cuál tiene; si es otro, rehacer el motor.
 4. **Tras los jefes:** por defecto, el aumento del souvenir que ya tiene. El motor no cambia a mitad de partida salvo que el usuario lo cambie.
 5. **Si el usuario compra o elige otra cosa,** mirar qué motor está armando y seguirlo. No insistir con lo anterior.
@@ -118,7 +123,7 @@ Salen de un video de BSJ (canal de YouTube, «5 tips») que pasó el usuario el 
 ## Orden para evaluar la tienda
 Revisar las cuatro columnas, los aumentos, las ofertas y las vidas, en este orden:
 1. **Colocar** los aumentos sueltos. Atributos básicos y Amplificador esperan si aún no está el objeto corazón ni una pieza suya.
-2. **Lo que multiplica el motor ahora mismo:** completar el objeto corazón, Mejorador, atributos básicos o Amplificador para él, y aumentos raros o legendarios del souvenir y su habilidad.
+2. **Lo que multiplica el motor ahora mismo:** completar el objeto corazón, Mejorador, atributos básicos, carga extra o Amplificador para él, y aumentos raros o legendarios del souvenir y su habilidad.
 3. **Vidas**, según cuántas queden:
    - **Con 0:** comprar una. Va detrás del punto 2 solo si no alcanza para las dos cosas y esa compra completa o sube el objeto corazón. **Antes de un jefe, o con 2 caídas o más, la vida va primero siempre.**
    - **Con 1:** otra solo si sobra oro después del motor, o antes de un jefe.

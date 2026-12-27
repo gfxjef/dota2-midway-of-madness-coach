@@ -39,9 +39,11 @@ ESTADO = PARTIDA / "estado.json"
 AVISOS = PARTIDA / "avisos.log"
 LEIDO = PARTIDA / "avisos.leido"
 PLAN = PARTIDA / "plan.md"
+INVENTARIO = PARTIDA / "inventario.md"
 PARAR = PARTIDA / "parar"
 
 MODELO = "opus"
+ESFUERZO = "low"  # casi toda la espera es razonamiento: con «medium» tarda unos 3 segundos más y decide casi igual
 MAX_TARJETAS = 30
 ESPERA_DOTA = 120  # segundos sin la ventana de Dota antes de terminar
 LIMITE_ANALISIS = 45
@@ -250,7 +252,7 @@ class Opus:
         if not exe:
             raise SystemExit("No encuentro el comando claude.")
         self.p = subprocess.Popen(
-            [exe, "-p", "--model", MODELO, "--effort", "medium",
+            [exe, "-p", "--model", MODELO, "--effort", ESFUERZO,
              "--input-format", "stream-json", "--output-format", "stream-json",
              "--verbose", "--include-partial-messages", "--tools", "",
              "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
@@ -357,6 +359,8 @@ class Analista:
         previas = "\n".join(f"- {h}" for h in self.historia[-5:]) or "(ninguna)"
         return (f"VENTANA: {tipo}\nHÉROE: {self.heroe or 'el del panel inferior'}\n"
                 f"CAÍDAS EN LA PARTIDA: {self.caidas}\n"
+                f"INVENTARIO (leído al salir de la última tienda; lo que haya comprado ahora se ve en la foto):\n"
+                f"{_leer(INVENTARIO) or '(sin leer)'}\n\n"
                 f"PLAN:\n{plan or '(vacío)'}\n\nÓRDENES ANTERIORES (pudo no seguirlas; "
                 f"manda lo que se ve):\n{previas}\n\nDi qué hacer ahora.")
 
@@ -396,6 +400,62 @@ class Analista:
             self.guardar(analizando=False, decision=texto, modelos=modelos,
                          segundos_total=round(time.time() - inicio, 1), error=None)
             self.resueltas = [(lectura, plan, texto), *self.resueltas[:7]]
+
+
+class Inventario:
+    """Recuerda los objetos. Al volver al combate, con calma, un Opus aparte lee el panel ampliado junto con lo
+    que ya tenía y las tiendas que acaba de cerrar, y lo deja en inventario.md para la próxima decisión."""
+
+    PANEL = (980, 1240, 2360, 1440)  # a 2560x1440: habilidades, objetos, aumentos sueltos y souvenirs
+
+    def __init__(self, heroe):
+        self.heroe = heroe
+        self.candado = threading.Lock()
+        self.vistas = []  # (tipo, foto) de las tarjetas desde la última lectura
+        self.en_curso = None
+
+    def tarjeta(self, tipo, imagen):
+        with self.candado:
+            foto = imagen.resize((1920, 1080), Image.LANCZOS)
+            otras = [v for v in self.vistas if v[0] != tipo]
+            self.vistas = [*otras, *[v for v in self.vistas if v[0] == tipo][-1:], (tipo, foto)]
+
+    def leer(self, imagen, historia):
+        with self.candado:
+            vistas, self.vistas = self.vistas, []
+        threading.Thread(target=self._leer, args=(imagen, vistas, list(historia[-6:])), daemon=True).start()
+
+    def _panel(self, imagen):
+        ancho, alto = imagen.size
+        x0, y0, x1, y1 = self.PANEL
+        recorte = imagen.crop((x0 * ancho // 2560, y0 * alto // 1440, x1 * ancho // 2560, y1 * alto // 1440))
+        return recorte.resize(((x1 - x0) * 3 // 2, (y1 - y0) * 3 // 2), Image.LANCZOS)
+
+    def _leer(self, imagen, vistas, ordenes):
+        opus = None
+        try:
+            opus = self.en_curso = Opus("inventario.txt")
+            texto, _ = opus.preguntar(
+                [*(f for _, f in vistas), self._panel(imagen)],
+                f"HÉROE: {self.heroe or 'el del panel inferior'}\nPLAN (con sus recetas):\n{_plan() or '(vacío)'}\n\n"
+                f"INVENTARIO ANTERIOR:\n"
+                f"{_leer(INVENTARIO) or '(ninguno)'}\n\nÓRDENES:\n"
+                + ("\n".join(f"- {o}" for o in ordenes) or "(ninguna)") + "\n\nEscribe el inventario de ahora.")
+            if not texto.startswith("OBJETOS:"):
+                raise RuntimeError("respuesta sin inventario")
+            _escribir(INVENTARIO, texto.encode())
+            print("inventario al día", flush=True)
+        except (Exception, SystemExit) as e:  # se queda el anterior; las fotos sirven para la próxima lectura
+            with self.candado:
+                self.vistas = [*vistas, *self.vistas][-4:]
+            print(f"inventario sin leer: {str(e)[:150]}", flush=True)
+        finally:
+            if self.en_curso is opus:
+                self.en_curso = None
+
+    def cerrar(self):
+        if self.en_curso:
+            self.en_curso.cerrar()
 
 
 class Consejero:
@@ -547,8 +607,12 @@ def avisar(linea):
     print(f"{datetime.now():%H:%M:%S} {linea}", flush=True)
 
 
+def _leer(archivo):
+    return archivo.read_text(encoding="utf-8").strip() if archivo.exists() else ""
+
+
 def _plan():
-    return PLAN.read_text(encoding="utf-8").strip() if PLAN.exists() else ""
+    return _leer(PLAN)
 
 
 def leer_estado():
@@ -581,7 +645,7 @@ def de_dota():
 def vigilar(heroe, cada, tomar=de_dota, pausa=0.4, consejos=True):
     detector, analista = Detector(), Analista(heroe)
     consejero = Consejero(heroe) if consejos else None
-    regreso = Regreso()
+    regreso, inventario = Regreso(), Inventario(heroe)
     actual, ultima_vez = (None, []), time.time()
     analista.guardar(heroe=heroe)
     avisar("[inicio] Vigilando" + (f" a {heroe}" if heroe else ""))
@@ -613,6 +677,7 @@ def vigilar(heroe, cada, tomar=de_dota, pausa=0.4, consejos=True):
                         if lectura[0]:
                             _guardar_tarjeta(imagen, lectura[0])
                             analista.nueva(lectura, imagen)
+                            inventario.tarjeta(lectura[0], imagen)
                         else:
                             analista.sin_tarjeta()
                 b = io.BytesIO()
@@ -621,6 +686,7 @@ def vigilar(heroe, cada, tomar=de_dota, pausa=0.4, consejos=True):
                 with analista.candado:
                     analista.guardar()
                 if regreso.mirar(imagen, lectura[0]):
+                    inventario.leer(imagen, analista.historia)
                     avisar("[combate] Busca la guía con lo que tiene ahora")
                 if consejero and not lectura[0]:  # al final: la tarjeta ya se atendió
                     try:
@@ -636,6 +702,7 @@ def vigilar(heroe, cada, tomar=de_dota, pausa=0.4, consejos=True):
         avisar(f"[fin] La vigilancia falló: {type(e).__name__}: {str(e)[:150]}")
         raise
     finally:
+        inventario.cerrar()
         for o in (analista.listo, analista.en_curso):
             if o:
                 o.cerrar()
@@ -652,12 +719,14 @@ def _guardar_tarjeta(imagen, tipo):
 def preparar(seguir=False):
     """Partida nueva: limpia solo lo que este programa escribe en partida/."""
     TARJETAS.mkdir(parents=True, exist_ok=True)
-    for f in (PARAR, ESTADO, AVISOS, LEIDO, *([] if seguir else [PLAN])):
+    for f in (PARAR, ESTADO, AVISOS, LEIDO, *([] if seguir else [PLAN, INVENTARIO])):
         f.unlink(missing_ok=True)
     AVISOS.touch()
     (PARTIDA / "instrucciones.txt").write_text(instrucciones(), encoding="utf-8")
     (PARTIDA / "consejero.txt").write_text(
         (RAIZ / "consejero.md").read_text(encoding="utf-8"), encoding="utf-8")
+    (PARTIDA / "inventario.txt").write_text(
+        (RAIZ / "inventario.md").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 # --- Órdenes ----------------------------------------------------------------
