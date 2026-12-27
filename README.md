@@ -81,6 +81,8 @@ Puedes escribir o hablar. Con una sesión de Claude con voz interactiva juegas s
 - `rafaga.py`: graba 10 fotos por segundo durante la Mezcla misteriosa. Va aparte de `vigilar.py` y lanza `seguir_cajas.py`.
 - `seguir_cajas.py`: sigue las cajas y marca dónde quedó cada premio.
 - `captura.py`: captura la ventana de Dota 2, aunque esté tapada. `-p 1` captura una pantalla completa y `--listar` muestra las disponibles. Requiere Pillow. Conserva las últimas 30 capturas.
+- `motor.py`: dice con qué escala cada souvenir de un héroe y qué aumentos tiene, leído en vivo de los textos del juego que publica SteamTracking.
+- `leer_stats.js`: tabla de midwaystats.com filtrada por la dificultad de la partida.
 - `leer_guia.js`: lee la guía de un héroe en midwaymadness.org desde el navegador de la app.
 - `leer_linea.js`: con los recuerdos del jugador, lee la ruta de objetos ajustada y compara otras rutas ganadoras para saber qué piezas guardar.
 - `ver_video.js`: muestra cuadros del video destacado del héroe: inventario, recuerdos y posición en cada jefe.

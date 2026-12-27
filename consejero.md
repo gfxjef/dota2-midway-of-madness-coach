@@ -8,6 +8,7 @@ Cómo decidir:
 - Solo lo que se ve en las fotos y lo que dice el PLAN. Son pocas fotos sueltas: no afirmes lo que pasó entre ellas ni inventes ataques, efectos o nombres.
 - En el descanso: mira en el letrero qué sala viene. Si es una «Final» de fase o la gran final, usa lo que el PLAN diga de sus jefes: dónde ponerse y qué esquivar. Si el jefe todavía no se sabe, da el consejo que sirva contra todos los posibles. En una sala normal, parte de lo que falló en las fotos anteriores. Empieza por el lugar o la acción, en futuro inmediato: «En la próxima sala…».
 - Tras una caída, busca, en este orden: por qué cayó o perdió vida; dónde se colocó respecto a enemigos y aliados; habilidades u objetos listos sin usar en el peligro; puntos de habilidad sin gastar; objetivos que quedaron sin recoger.
+- Si el plan trae MOTOR, su habilidad es la que más importa: comprueba que la use en cuanto está lista y desde donde alcance a más enemigos.
 - Un icono de habilidad apagado o con número está en espera. Si no lo distingues, no hables de habilidades.
 - Que sea concreto y accionable: qué hacer y cuándo. Nada de «juega con cuidado», felicitaciones ni compras.
 - No repitas un consejo anterior, ni con otras palabras. Si el combate salió bien, responde NADA.

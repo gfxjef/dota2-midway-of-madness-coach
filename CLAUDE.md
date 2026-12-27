@@ -2,22 +2,48 @@
 
 Lecciones de partidas reales, válidas para los 31 héroes. Aquí no va nada propio de un héroe. El procedimiento (capturar, leer, consultar la web) está en `.claude/skills/midway-coach/SKILL.md`.
 
+## El motor: la idea que ordena todo (regla del usuario, 2026-12-27)
+Un héroe no escala por juntar objetos con buen porcentaje. Escala cuando **todo multiplica una sola cosa**. Las decisiones se toman en este orden:
+
+1. **Souvenir.** Marca el camino. Antes de nada, saber **con qué escala**: daño de ataque, inteligencia, armadura, vida, lanzar hechizos o recargas. Sale del texto del juego (`python motor.py <héroe>`), no se adivina.
+2. **Habilidad.** La que ese souvenir enciende. Recibe los puntos y los aumentos. Las demás solo acompañan.
+3. **Aumentos.** Los del souvenir y los de esa habilidad. Mejor **subir uno bueno hasta arriba** (Mejorador, Amplificador) que juntar varios flojos.
+4. **Objeto corazón.** El objeto fuerte que escala con lo mismo. Ahí van «atributos básicos», el Amplificador y los mejores aumentos, porque multiplican lo que haya **en ese objeto**, no al héroe.
+5. **Sostén.** Lo que deja seguir usando el motor: alcance, curación, movilidad.
+6. **Vidas.** Son el combustible: las justas para no frenar el motor. No son la meta de la tienda.
+
+**La pregunta de cada compra:** «¿esto multiplica lo que ya tengo?». Si no, no se compra aunque gane mucho en la web.
+
+- **Un solo motor.** Un segundo souvenir, solo si usa lo mismo que el primero. Entre otro souvenir y un aumento raro o legendario del que ya se tiene, gana el aumento.
+- **El mismo héroe puede tener caminos distintos.** Con Gyrocopter, Batería de Napalm pide daño de ataque y Cañón; Insignia del Escolta pide Bombardeo y recargas. La ruta sale del souvenir que tocó.
+- **Atributos del héroe:** valen lo que use el motor. Una penalización se acepta si quita algo que el motor no usa, y se rechaza si toca lo que usa.
+- **Un aumento suelto no hace nada:** se coloca antes de salir. Excepción: atributos básicos, Amplificador y los mejores del motor **esperan sueltos** si el objeto corazón, o la pieza que se convierte en él, aún no está. No gastarlos en unas botas. Un engarce ocupado se puede pisar si el aumento viejo no es del motor, pero antes se usan los vacíos.
+- **Etapas.** Acto 1: souvenir, un objeto barato útil y primeros aumentos. Acto 2: objeto corazón y Mejoradores. Acto 3: sostén, vidas y lo que multiplique lo que ya hay. No empezar otro motor tarde.
+- Salió de analizar cuatro partidas del usuario con Gyrocopter y los textos del juego. En otro héroe, comprobar primero con qué escala: un tanque puede hacerlo con armadura o vida.
+
 ## Datos siempre en vivo (regla del usuario)
-- Builds, recuerdos, objetos, antigüedades y mejoras se leen en vivo de https://midwaymadness.org en cada partida. No usar guías, tablas ni configuraciones guardadas, y no guardar otras nuevas.
+- Con qué escala cada souvenir y aumento: `python motor.py <héroe>` (textos del juego, en vivo). Qué ayuda más en su dificultad: https://midwaystats.com con `leer_stats.js`. Builds, antigüedades y personajes: https://midwaymadness.org; si pide verificación, no intentar saltarla y seguir con las otras dos. No usar guías, tablas ni configuraciones guardadas, y no guardar otras nuevas.
 - Primero identificar y decir el campeón que se ve en la captura; después consultar su información.
 - Consultar la web al reconocer al campeón, sin esperar a que abra la tienda. Volver a consultarla cuando la decisión dependa de algo que aún no se leyó en esta partida.
 - Si la web no responde, decirlo y marcar la recomendación como criterio propio.
 
 ## La guía decide, no el criterio propio (regla del usuario)
-- Toda compra, recuerdo o mejora se contrasta con la guía en vivo del campeón **antes** de recomendarla. Al recomendar, decir si está en la guía.
-- **Nunca recomendar por análisis propio ni del modelo** (regla del usuario, 2026-12-26). Lo que no está en la guía no se recomienda. Si hay que elegir una carta y la guía no cubre ninguna, decirlo primero.
-- Seguir los objetos de la build. Con cada tienda, revisar cuáles faltan, cuáles se ofrecen y cuánto oro falta para el siguiente.
-- Antes de cada jefe, leer su ficha en `/es/bosses` con tiempo para comprar, no en la última tienda.
+- **Nunca recomendar por análisis propio ni del modelo** (regla del usuario, 2026-12-26). El motor sale de los textos del juego y la ruta, de las guías en vivo que usan ese mismo souvenir.
+- Lo que no multiplica el motor no se recomienda aunque esté en una guía genérica. Lo que encaja con el motor pero ninguna guía nombra, se dice que es dudoso.
+- Si hay que elegir una carta y ni los textos ni las guías la cubren, decirlo primero.
+- Antes de cada jefe, saber sus ataques con tiempo para comprar, no en la última tienda.
+
+## Cómo leer los porcentajes
+- El % de midwaystats es la victoria de las partidas largas que **tuvieron** ese objeto o aumento. No mide cuánto ayuda.
+- **Los objetos caros salen inflados:** los tiene quien ya iba ganando. Los baratos y de paso salen flojos porque los compra casi todo el mundo; eso no los hace malos.
+- **Filtrar siempre por la dificultad de la partida.** Sin filtro mezcla las seis, con medias muy distintas.
+- Usar la ventaja frente a la media («vs base»), no el % a secas. Con menos de unas 150 partidas no decide nada.
+- Comparar solo cosas del mismo precio y momento, y **solo para desempatar entre opciones que ya encajan con el motor**.
 
 ## Recuerdos y aumentos en el centro (regla del usuario, 2026-12-26)
 - No limitarse a los objetos: los recuerdos y los aumentos potencian los objetos y los poderes, y la guía se enfoca en ellos. En cada tienda, carta y engarce se miran primero.
-- Al empezar la partida se lee en vivo `/es/npcs` (`leer_personajes.js`): qué elegir con cada personaje entre salas. En esta fecha se rechazaron por error tres ofertas que la web sí explica, con «La guía no lo cubre».
-- El plan lleva siempre las secciones AUMENTOS (en orden, con la habilidad o el recuerdo que mejoran) y PERSONAJES. Sin ellas, el analista solo sabe de objetos.
+- Al empezar la partida, si la web abre, se lee `/es/npcs` (`leer_personajes.js`): qué elegir con cada personaje entre salas. En esta fecha se rechazaron por error tres ofertas que la web sí explica, con «La guía no lo cubre».
+- El plan lleva siempre las secciones MOTOR, AUMENTOS (en orden, con la habilidad o el recuerdo que mejoran) y PERSONAJES. Sin ellas, el analista solo sabe de objetos.
 - **Qué se lee de la web y para qué decide:**
   - `/es/heroes/<slug>` (`leer_heroe.js`): valor de cada aumento por rareza, y qué antigüedades, objetos y ofertas pueden salirle a ese héroe. No esperar algo que no está en su tienda; si solo sale como oferta, comprarlo o fijarlo cuando aparezca.
   - `/es/antiques` (`leer_ranuras.js`): huecos de aumento de cada objeto del plan. Los aumentos buenos van en los que tienen más huecos y se conservan.
@@ -28,10 +54,11 @@ Lecciones de partidas reales, válidas para los 31 héroes. Aquí no va nada pro
 - Decir «La guía no lo cubre» solo después de haber mirado los recuerdos, los aumentos y los personajes en la web.
 
 ## La receta sale del recuerdo principal (regla del usuario)
-1. **Al saber el héroe:** leer sus builds y recuerdos, antes de que salga la primera elección.
-2. **En la primera elección de recuerdo:** comparar los que se ofrecen con las builds y recomendar el que tenga mejor línea, no solo el de mayor nivel.
-3. **Justo después de recomendar el recuerdo:** dar por hecho que elige el recomendado y seguir analizando en ese mismo turno, sin esperar otro mensaje, mientras él juega. La siguiente captura confirma cuál tiene; si es otro, rehacer el análisis.
-4. **Con cada recuerdo nuevo:** repetir con todos los que tiene. La ruta cambia con cada uno; no seguir con la anterior ni con la build genérica.
+1. **Al saber el héroe:** `motor.py` y las guías, antes de la primera elección. Por cada souvenir propio, dejar escrito con qué escala y qué objeto corazón le toca.
+2. **En la primera elección:** el souvenir propio del héroe con mejor línea. Uno compartido solo si escala con lo que el héroe ya hace bien.
+3. **Justo después de recomendarlo:** dar por hecho que lo elige, escribir el MOTOR en el plan y seguir analizando en ese mismo turno, mientras él juega. La siguiente captura confirma cuál tiene; si es otro, rehacer el motor.
+4. **Tras los jefes:** por defecto, el aumento del souvenir que ya tiene. El motor no cambia a mitad de partida salvo que el usuario lo cambie.
+5. **Si el usuario compra o elige otra cosa,** mirar qué motor está armando y seguirlo. No insistir con lo anterior.
 
 ## Analizar en silencio (regla del usuario)
 - Mientras juega, no contarle el análisis: ni avances, ni hallazgos, ni la ruta. Al terminar, como mucho «Listo».
@@ -72,10 +99,10 @@ Lecciones de partidas reales, válidas para los 31 héroes. Aquí no va nada pro
 ## Forma de ganar la final
 Salen de un video de BSJ (canal de YouTube, «5 tips») que pasó el usuario el 2026-12-26. Comprobar lo que se pueda con las partidas parecidas del héroe.
 - El equipo necesita al menos una forma de matar al jefe final; basta con un jugador. Mirar desde el acto 2 si es el usuario. Si ya lo hace un aliado, comprar aguante y utilidad.
-- **Atacante a un solo objetivo:** aumento «Estadísticas base de objeto» en Dédalo, más el amplificador de Doozy en el mismo Dédalo. Sube daño, probabilidad y daño del crítico. Guardar dos huecos de Dédalo para eso. Visto con Sniper en 2 de 3 partidas leídas; la tercera llevaba la carga extra en Satánico.
+- **Atacante a un solo objetivo:** aumento de atributos básicos en Daedalus, más el amplificador de Doozy en el mismo Daedalus. Sube daño, probabilidad y daño del crítico. Guardar dos huecos de Daedalus para eso. Visto con Sniper en 2 de 3 partidas leídas. Con Gyrocopter, los números de los críticos cuadran con un multiplicador que pasó de 225 % a unos 506 % con el aumento ancestral.
 - **Lanzador de hechizos sin daño a jefes:** la forma de ganar es un recuerdo de daño (el de la definitiva de Witch Doctor o las torretas de Tinker); si sale, todos sus aumentos van ahí.
 - **Ruedas de Cogliacci:** la causa de muerte más habitual según él. Llevar un objeto de movilidad en la final: Despiertavientos es el más fiable (con carga extra, dos usos); con Daga de Traslación, irse a la parte de abajo de la arena, donde salen menos ruedas.
-- **Mejorador de aumentos:** comprarlo si sale y el oro alcanza después de la vida y del objeto que se completa. Sobre una carga extra da dos.
+- **Mejorador de aumentos:** compra prioritaria: va al aumento que más multiplique el motor. Sobre una carga extra da dos.
 - **Minijuegos:** monociclo, dar vueltas (200 de oro cada una para todo el equipo) y no volver atrás por monedas; equilibrio, pulsar el salto sin parar al empezar y no caerse; en todos, mirar qué tecla especial hay abajo.
 
 ## Plan B, jefe y aguante
@@ -90,25 +117,29 @@ Salen de un video de BSJ (canal de YouTube, «5 tips») que pasó el usuario el 
 
 ## Orden para evaluar la tienda
 Revisar las cuatro columnas, los aumentos, las ofertas y las vidas, en este orden:
-1. **Vidas:** si queda una o ninguna, recuperar una primero. Morir sin vidas quita un 30 % de vida máxima por caída (hasta 90 %) hasta comprar una; el precio sube con la dificultad.
-2. **Aguante:** con 2 caídas o más en la partida y ningún objeto para sobrevivir en el inventario, la siguiente compra es de aguante, antes que más daño. Usar el que diga el plan. Solo va antes un objeto de la build que se completa ahora mismo.
-3. **Antigüedades** (nombre en morado e icono de carpa): evaluarlas siempre; son de lo más importante de la tienda. Si la guía del héroe no la nombra, comprarla solo si no retrasa un objeto de la build que ya esté fijado o cerca de completarse.
-4. **Objetos que se completan ahora** con lo que ya hay en el inventario, sobre todo si no ocupan otro hueco.
-5. **Paso previo** a un objeto final de la build.
-6. **Aumentos:** los que trae cada pieza y los de la columna AUMENTOS. Uno de los prioritarios del plan puede valer más que el objeto que lo trae; entre dos opciones parecidas, gana la que lo lleva.
-7. **Ofertas con descuento** que sirvan a la build.
+1. **Colocar** los aumentos sueltos. Atributos básicos y Amplificador esperan si aún no está el objeto corazón ni una pieza suya.
+2. **Lo que multiplica el motor ahora mismo:** completar el objeto corazón, Mejorador, atributos básicos o Amplificador para él, y aumentos raros o legendarios del souvenir y su habilidad.
+3. **Vidas**, según cuántas queden:
+   - **Con 0:** comprar una. Va detrás del punto 2 solo si no alcanza para las dos cosas y esa compra completa o sube el objeto corazón. **Antes de un jefe, o con 2 caídas o más, la vida va primero siempre.**
+   - **Con 1:** otra solo si sobra oro después del motor, o antes de un jefe.
+   - **Con 2 o más:** nada de vidas; el oro va al motor. La tercera, solo en la última tienda y con lo que sobre.
+   - Morir sin vidas quita un 30 % de vida máxima por caída (hasta 90 %).
+4. **Piezas del objeto corazón** y, si ya está, el siguiente objeto que escala con lo mismo.
+5. **Sostén:** alcance y curación. Con 2 caídas o más y nada para sobrevivir, sube al punto 2.
+6. **Aumentos comunes** de la habilidad del motor, sueltos o dentro de una pieza de la ruta. Entre dos piezas parecidas, la que lo traiga.
+7. **Antigüedades** (nombre en morado e icono de carpa) **y ofertas**, solo si sirven al motor.
 
 Después:
 - Mirar en qué se convierte cada objeto (iconos pequeños a su derecha). Un icono de carpa indica que lleva a una antigüedad.
-- Si nada sirve y la renovación es gratis, renovar. Si cuesta, solo cuando el oro restante no complete nada útil.
-- Si falta oro para algo clave, fijarlo con el pin y decir cuánto falta. **Se puede fijar más de una cosa a la vez** (confirmado por el usuario): fijar todo lo que sirva para la build, sin pedirle que suelte una para fijar otra.
-- Ahorrar para un objeto grande no justifica dejar pasar una antigüedad útil, barata y que se completa ya. Una cara (más de la mitad del oro que falta para el objeto de la build) sí debe esperar.
+- Si nada sirve y la renovación es gratis, renovar. Pagando, solo cuando el oro restante no complete nada útil.
+- Si falta oro para algo clave, fijarlo con el pin y decir cuánto falta. **Se puede fijar más de una cosa a la vez** (confirmado por el usuario): fijar todo lo que sirva al motor, sin pedirle que quite una para fijar otra. Las ofertas por tiempo limitado no se fijan.
 - Sumar el total con receta y recargos antes de recomendar, y decir cuánto oro queda.
 - Contar los huecos: con los 6 llenos, solo conviene lo que mejora o se combina con algo que ya se tiene.
 
 ## Recompensas de personajes
+- Primero, lo que multiplica el motor: aumento del souvenir, subir de rareza, duplicar o amplificar su mejor aumento. Lo que no lo toca vale menos que el oro.
 - Seguir la sección PERSONAJES del plan. Comprobar que se cumplen sus condiciones (rondas que faltan, huecos libres, qué objeto se deja).
-- Leer también la penalización de cada carta (franja roja).
+- Leer también la penalización de cada carta (franja roja) y aceptarla solo si quita algo que el motor no usa.
 - Comparar el oro con lo que permitiría completar.
 - En un héroe frágil, perder fuerza cuesta unos 22 de vida por punto: calcularlo antes de aceptar.
 
