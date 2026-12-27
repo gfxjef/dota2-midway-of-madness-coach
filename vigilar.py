@@ -226,6 +226,13 @@ def misma(a, b):
     return a[0] == b[0] and (a[0] is None or distancia(a[1], b[1]) < UMBRAL[a[0]])
 
 
+def misma_oferta(a, b):
+    """Dos fotos de la misma tienda sin renovar. Un cartel del cursor tapa un solo título; renovar cambia varios."""
+    if a[0] != "tienda" or b[0] != "tienda" or len(a[1]) != len(b[1]):
+        return False
+    return sum(distancia([p], [q]) > 0.2 for p, q in zip(a[1][:-3], b[1][:-3])) < 2
+
+
 # --- Análisis (Opus) --------------------------------------------------------
 
 def _seccion(titulo):
@@ -314,6 +321,8 @@ class Analista:
         self.historia = []
         self.resueltas = []  # (lectura, plan, texto): reabrir lo mismo no vuelve a preguntar
         self.en_curso = None
+        self.lectura = (None, [])  # la tarjeta de en_curso
+        self.protegido = None  # (turno, opus, lectura): análisis de esta tienda que se deja terminar
         self.listo = Opus()
         self.estado = {"tarjeta": None, "id": 0, "analizando": False, "decision": None}
 
@@ -326,10 +335,17 @@ class Analista:
     def sin_tarjeta(self):
         with self.candado:
             self.turno += 1
-            anterior, self.en_curso = self.en_curso, None
+            sobran = [self.en_curso, self.protegido and self.protegido[1]]
+            self.en_curso = self.protegido = None
+            self.lectura = (None, [])
             self.guardar(tarjeta=None, id=self.turno, analizando=False, decision=None)
-        if anterior:
-            anterior.cerrar()
+        self._cerrar(sobran)
+
+    @staticmethod
+    def _cerrar(sobran):
+        for opus in sobran:
+            if opus:
+                opus.cerrar()
 
     def nueva(self, lectura, imagen):
         tipo, plan = lectura[0], _plan()
@@ -341,13 +357,22 @@ class Analista:
                     avisar(f"[{tipo}] {texto.splitlines()[0]}")
                 return None
         with self.candado:
+            sobran = [self.en_curso]
+            if self.protegido and not misma_oferta(self.protegido[2], lectura):
+                sobran.append(self.protegido[1])
+                self.protegido = None
+            # Cada compra cambia la tienda antes de que Opus responda. Si siempre se cancelara, nunca
+            # habría aviso: el primer análisis sin respuesta termina y los de en medio se cancelan.
+            if (self.en_curso and not self.protegido and self.estado["analizando"]
+                    and misma_oferta(self.lectura, lectura)):
+                self.protegido = (self.turno, self.en_curso, self.lectura)
+                sobran.remove(self.en_curso)
             self.turno += 1
-            turno, anterior = self.turno, self.en_curso
+            turno, self.lectura = self.turno, lectura
             self.en_curso, self.listo = self.listo, None
             opus = self.en_curso
             self.guardar(tarjeta=tipo, id=turno, analizando=True, decision=None)
-        if anterior:
-            anterior.cerrar()  # la tarjeta anterior ya no está: su respuesta no sirve
+        self._cerrar(sobran)
         hilo = threading.Thread(target=self._analizar, args=(turno, opus, lectura, imagen), daemon=True)
         hilo.start()
         self.listo = Opus()
@@ -370,7 +395,15 @@ class Analista:
         def orden(linea):
             with self.candado:
                 if turno != self.turno:
+                    if self.protegido and self.protegido[0] == turno:
+                        self.protegido = None
+                        if "renueva" not in linea.lower():  # pudo renovar ya: no pagar dos veces
+                            self.historia.append(f"{tipo}: {linea}")
+                            avisar(f"[{tipo}] {linea}")
                     return
+                if self.protegido:  # llegó antes la más reciente
+                    viejo, self.protegido = self.protegido[1], None
+                    threading.Thread(target=viejo.cerrar, daemon=True).start()
                 seg = round(time.time() - inicio, 1)
                 self.historia.append(f"{tipo}: {linea}")
                 self.guardar(analizando=False, decision=linea, segundos=seg)
@@ -382,6 +415,8 @@ class Analista:
             except RuntimeError:
                 with self.candado:
                     if turno != self.turno:
+                        if self.protegido and self.protegido[0] == turno:
+                            self.protegido = None  # falló: que la próxima compra proteja a otro
                         return
                     opus = self.en_curso = Opus()  # el que esperaba falló: uno nuevo, una vez
                 texto, modelos = opus.preguntar(imagen, self._pregunta(tipo, plan), orden)
@@ -390,6 +425,9 @@ class Analista:
                 if turno == self.turno:
                     self.guardar(analizando=False, error=str(e)[:200])
                     avisar(f"[error] No pude analizar la ventana ({tipo}): {str(e)[:120]}")
+            return
+        if turno != self.turno:
+            orden(texto.splitlines()[0])  # si respondió en una sola línea y era el protegido
             return
         with self.candado:
             if turno != self.turno:
@@ -703,7 +741,7 @@ def vigilar(heroe, cada, tomar=de_dota, pausa=0.4, consejos=True):
         raise
     finally:
         inventario.cerrar()
-        for o in (analista.listo, analista.en_curso):
+        for o in (analista.listo, analista.en_curso, analista.protegido and analista.protegido[1]):
             if o:
                 o.cerrar()
         if consejero:
