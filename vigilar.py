@@ -54,13 +54,22 @@ def _plantilla(nombre):
     return np.array(Image.open(RAIZ / "plantillas" / nombre).convert("L"))
 
 
-def _parecido(gris, caja, plantilla):
+def _buscar(gris, caja, plantilla):
+    """(parecido, x) del mejor sitio de la plantilla dentro de la caja."""
     x0, y0, x1, y1 = caja
-    return float(cv2.matchTemplate(gris[y0:y1, x0:x1], plantilla, cv2.TM_CCOEFF_NORMED).max())
+    _, parecido, _, (x, _) = cv2.minMaxLoc(
+        cv2.matchTemplate(gris[y0:y1, x0:x1], plantilla, cv2.TM_CCOEFF_NORMED))
+    return float(parecido), x0 + x
+
+
+def _parecido(gris, caja, plantilla):
+    return _buscar(gris, caja, plantilla)[0]
 
 
 class Detector:
     """Coordenadas medidas a 2560x1440; las demás resoluciones 16:9 se escalan."""
+
+    X_CARTEL = 150  # cartel «TIENDA» con cuatro columnas
 
     def __init__(self):
         self.tienda = _plantilla("tienda.png")
@@ -79,10 +88,19 @@ class Detector:
         r, g, b = z[..., 0], z[..., 1], z[..., 2]
         verde = float(((g > r * 1.5) & (g >= b) & (g > 40) & (b > r)).mean())
         return gris, {
-            "tienda": _parecido(gris, (135, 240, 235, 580), self.tienda),
+            "tienda": self._cartel(gris)[0],
             "engarce": _parecido(gris, (2370, 780, 2470, 1000), self.cerrar),
             "cartas": verde,
         }
+
+    def _cartel(self, gris):
+        """(parecido, desplazamiento). Con tres columnas la tienda sale más estrecha y centrada:
+        el cartel se corre unos 200 píxeles a la derecha."""
+        parecido, x = _buscar(gris, (135, 240, 235, 580), self.tienda)
+        if parecido > 0.8:
+            return parecido, 0
+        parecido, x2 = _buscar(gris, (235, 240, 640, 580), self.tienda)
+        return parecido, x2 - self.X_CARTEL
 
     def leer(self, imagen):
         """Devuelve (tipo, huella). tipo None = no hay tarjeta."""
@@ -91,8 +109,9 @@ class Detector:
         if m["engarce"] > 0.8:  # va antes: se abre encima de la tienda
             return "engarce", [self._texto(gris, (1200, 780, 2420, 960), 170)]
         if m["tienda"] > 0.8:
-            zonas = [(x, 158, x + 385, 196) for x in (280, 683, 1086, 1489)]  # títulos
-            zonas += [(1920, 205, 2170, 405), (1920, 455, 2260, 725)]  # aumento y ofertas
+            d = self._cartel(gris)[1]
+            zonas = [(x, 158, x + 385, 196) for x in range(280 + d, 1800 - d, 403)]  # títulos
+            zonas += [(1920 - d, 205, 2170 - d, 405), (1920 - d, 455, 2260 - d, 725)]  # aumento y ofertas
             zonas += [(1085, 1168, 1185, 1206)]  # oro: cambia con cada compra
             return "tienda", [self._texto(gris, z, 200) for z in zonas]
         if m["cartas"] > 0.20:
